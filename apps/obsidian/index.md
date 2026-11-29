@@ -17,3 +17,14 @@ HOWTO use:
 - [Give Me 15 Minutes. I'll Teach You 80% of Obsidian](https://www.youtube.com/watch?v=z4AbijUCoKU)
 - [Effective digital notetaking with Obsidian](https://www.youtube.com/watch?v=WPAV1SNkdFg)
 - [Part 1: Intro to Obsidian-Excalidraw - Start a new drawing](https://www.youtube.com/watch?v=i-hIfY-Ecjg&list=PL6mqgtMZ4NP3MQGVzQaemEx7YTgmJ9lNv)
+
+## TODO
+
+Use obsidian for:
+
+- kanban
+- with vault in a private git repo
+- shared with fellow contributors
+- make sure autocommit works
+- same on iPad
+- same on iPhone
