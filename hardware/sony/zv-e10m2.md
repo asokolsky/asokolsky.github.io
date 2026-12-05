@@ -14,3 +14,15 @@ From [specs](https://electronics.sony.com/imaging/interchangeable-lens-cameras/a
 - Weight (Body Only) approx. 377 g
 - Bluetooth Ver. 4.2 (2.4 GHz band) with remote control functionality
 - Wi-Fi, IEEE 802.11a/b/g/n/ac, 2.4GHz/5GHz
+
+## Camera Views
+
+![Sony ZV-E10M2 front view](zv-e10m2-front.webp)
+
+![Sony ZV-E10M2 back view](zv-e10m2-back.webp)
+
+![Sony ZV-E10M2 left-side view](zv-e10m2-left.webp)
+
+![Sony ZV-E10M2 top view](zv-e10m2-top.webp)
+
+![Sony ZV-E10M2 bottom view](zv-e10m2-bottom.webp)
