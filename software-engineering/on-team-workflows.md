@@ -1,8 +1,8 @@
 # Engineering Team Workflows
 
-So you've got yourself an engineering team, agents are welcome.  What are the requirements for your team workflows?
+So you've got yourself an engineering team, agents are welcome. What are the requirements for your team workflows?
 
-Remember, the team mission is not just to deliver deliverables.  We also want to be a learning team so that we improve overtime.
+Remember, the team mission is not just to deliver deliverables. We also want to be a learning team so that we improve overtime.
 
 Hence....
 
@@ -14,7 +14,7 @@ To me traceability is a single most important factor in support for [root cause 
 
 Forward traceability: requirements → design → implementation → verification → deployment → ops.
 
-In other words, for every requirement, we should be able to explain how our design delivers on it.  And then explain which part of implementation delivers on that element of the design.
+In other words, for every requirement, we should be able to explain how our design delivers on it. And then explain which part of implementation delivers on that element of the design.
 
 Similarly, for every (Jira) issue I can identify associated pull requests, associated commits, down to a changed source code file/line.
 
@@ -22,14 +22,14 @@ Similarly, for every (Jira) issue I can identify associated pull requests, assoc
 
 Especially important to supporting root cause analysis!
 
-You complete your slice of activities. Five years/months/weeks/hours later something goes wrong.  Or just not the way you expected.  Now you need to understand:
+You complete your slice of activities. Five years/months/weeks/hours later something goes wrong. Or just not the way you expected. Now you need to understand:
 
 - why things are not going the way you expected,
 - even more importantly, what in your workflows should be improved to prevent this discrepancy from reoccurring.
 
-To answer the first question is, almost always, simple.  Here is a bug!  Here is the file and line number.  Anyone, even an agent, can do it!
+To answer the first question is, almost always, simple. Here is a bug! Here is the file and line number. Anyone, even an agent, can do it!
 
-The engineering team which is self-improving goes further.  We use reverse traceability to identify the root cause of the problem and that of the process failure:
+The engineering team which is self-improving goes further. We use reverse traceability to identify the root cause of the problem and that of the process failure:
 
 - bug file and line number
 - commit
@@ -48,11 +48,11 @@ Most dangerous was (mis) interpretation or gap of the requirements.
 
 ## Status Communication
 
-Ad-hoc artifacts for communication is a not-go.  For a simple reason that they are obsolete even before they are complete.
+Ad-hoc artifacts for communication is a not-go. For a simple reason that they are obsolete even before they are complete.
 
 Instead: keep status in one authoritative place, e.g. issue database. Generate communication views from it, and give temporary planning artifacts an owner and an expiration.
 
-Important: support for abstraction layers / ability to drill in.  E.g. reliability track -> observability -> specific metrics
+Important: support for abstraction layers / ability to drill in. E.g. reliability track -> observability -> specific metrics
 
 ## Managing Multiple Teams
 
