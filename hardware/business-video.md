@@ -16,7 +16,7 @@ has
 - good quality video - pretty sharp!
 - manual focus is perfectly acceptable
 
-Wide angle - hence distortions, no camera settings ap to customize settings.
+Wide angle - hence distortions, no camera settings app to customize settings.
 
 ## Option 2: Logitech Brio
 
