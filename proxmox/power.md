@@ -1,5 +1,10 @@
 # Proxmox Power Saving
 
+[XDA's Proxmox power and disk-space recommendations](https://www.xda-developers.com/proxmox-ships-with-settings-that-quietly-waste-power-and-disk-space-and-one-cleanup-fixes-both/)
+cover CPU governors, PCIe ASPM, and guest discard/TRIM. Check your actual settings
+before changing them. Compare idle wall power and guest performance before and
+after each change; CPU frequency alone does not measure power consumption.
+
 Concepts
 
 - [Processor P-states and C-states](https://www.thomas-krenn.com/en/wiki/Processor_P-states_and_C-states)
@@ -78,6 +83,13 @@ analyzing CPU 0:
 [About
 governors](https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/6/html/power_management_guide/cpufreq_governors):
 
+The descriptions below apply to generic CPUFreq governors. In active mode,
+[`intel_pstate`](https://docs.kernel.org/admin-guide/pm/intel_pstate.html)
+provides its own `powersave` algorithm, which still raises frequency under load.
+The active `amd-pstate-epp` driver also supports dynamic scaling with `powersave`.
+For `acpi-cpufreq`, prefer `schedutil` when available if you want dynamic scaling;
+the generic `powersave` governor requests the lowest frequency.
+
 - cpufreq_performance - offers no power saving benefit;
 - cpufreq_powersave - forces the CPU to use the lowest possible clock frequency,
   this frequency will be statically set, and will not change. This is more of a
@@ -90,10 +102,12 @@ governors](https://access.redhat.com/documentation/en-us/red_hat_enterprise_linu
 - cpufreq_userspace - allows userspace programs to set the frequency, used
   with the cpuspeed daemon.
 
-### Show Scaling Driver
+### Show Scaling Driver and Available Governors
 
 ```sh
 cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_driver
+cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor
+cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_available_governors
 ```
 
 ### Change Governor
@@ -108,13 +122,32 @@ Setting cpu: 2
 Setting cpu: 3
 ```
 
-To change governor permanently:
+Test guest workloads before making the change permanent. If performance or
+stability suffers, restore the governor you recorded above with
+`cpupower frequency-set -g <previous-governor>`.
+
+To persist the choice, the article recommends the kernel parameter
+`cpufreq.default_governor=powersave` (use your chosen governor). Follow the
+[Proxmox bootloader instructions](https://pve.proxmox.com/wiki/Host_Bootloader#sysboot_edit_kernel_cmdline)
+for the bootloader your host actually uses. Preserve existing parameters.
+
+For **GRUB**, append the parameter inside `GRUB_CMDLINE_LINUX_DEFAULT` in
+`/etc/default/grub`, then run:
 
 ```sh
-cat << 'EOF' > /etc/default/cpufrequtils
-GOVERNOR="powersave"
-EOF
+update-grub
 ```
+
+For **systemd-boot**, append the parameter to the existing single line in
+`/etc/kernel/cmdline`, then run:
+
+```sh
+proxmox-boot-tool refresh
+```
+
+Reboot when convenient and check `scaling_governor` again. Drivers may select
+their own defaults, so verify the result on your host. To undo this setting,
+remove the parameter, rerun the matching bootloader command, and reboot.
 
 ## intel-pstate vs acpi-cpufreq
 
@@ -160,6 +193,76 @@ echo 0 | tee /sys/devices/system/cpu/intel_pstate/no_turbo
 If you get
 `tee: /sys/devices/system/cpu/intel_pstate/no_turbo: Operation not permitted`
 this means turbo is disabled in BIOS.
+
+## PCIe Active State Power Management
+
+ASPM reduces power use on idle PCIe links and can help the system reach deeper
+idle states. Check link capabilities and the current configuration as root:
+
+```sh
+lspci -vv | grep -E '^[[:xdigit:]]{2,4}:|LnkCap:|LnkCtl:'
+```
+
+`LnkCap` shows supported ASPM states; `LnkCtl` shows which are enabled. If the
+hardware supports ASPM, enable it in BIOS/UEFI, reboot, and check again. Firmware
+and driver policy can affect whether it becomes active.
+
+The article flags network dropouts with Intel I225/I226 2.5GbE controllers when
+ASPM is enabled. Have local console access before testing, and revert the BIOS
+setting if networking or storage becomes unreliable.
+
+## Reclaim Space with Guest Discard/TRIM
+
+Deleting files inside a VM frees space in the guest filesystem. To return unused
+blocks to thin-provisioned host storage, the guest must issue TRIM/UNMAP requests
+and the virtual disk must pass them through. This can reclaim host capacity and,
+when discards reach an SSD, reduce unnecessary internal writes. Snapshots may
+continue to retain blocks.
+
+In the Proxmox UI, select **VM → Hardware → Hard Disk → Edit → Discard** for each
+applicable disk. Some guests also need **SSD emulation**. See the official
+[`qm` manual's Trim/Discard guidance](https://pve.proxmox.com/pve-docs/qm.1.html).
+
+Alternatively, inspect the disk configuration on the host:
+
+```sh
+qm config 100
+```
+
+For example, if VM 100's complete `scsi0` value is
+`local-lvm:vm-100-disk-0,size=32G`, enable discard with:
+
+```sh
+qm set 100 --scsi0 local-lvm:vm-100-disk-0,size=32G,discard=on
+```
+
+Substitute your VM ID, disk key, and complete existing disk value, preserving
+all other options. Confirm `discard=on` with `qm config 100` and apply any pending
+changes before testing.
+
+Inside a Linux guest, check discard support, trim unused blocks, and enable
+periodic trimming if the distribution provides `fstrim.timer`:
+
+```sh
+lsblk --discard
+sudo fstrim -av
+sudo systemctl enable --now fstrim.timer
+```
+
+Checking **Discard** permits guest TRIM requests; it does not schedule trimming
+or make every file deletion trigger it immediately.
+
+On a host using the default `pve/data` LVM thin pool, inspect discard handling
+and pool usage before and after trimming:
+
+```sh
+lvs -o lv_name,lv_size,data_percent,discards pve/data
+```
+
+`passdown` means the pool also passes discards to the underlying device. Adapt
+the pool name to your setup; other storage backends have different reclamation
+behavior. Reclaiming thin-pool space and passing TRIM to a physical SSD are
+separate steps.
 
 ## Addressing `powertop` Recommendations
 
